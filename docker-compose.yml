@@ -1,0 +1,80 @@
+services:
+  # Proxy Reverso Centralizador (Único serviço com porta exposta ao Host)
+  mcp-proxy:
+    image: nginx:alpine
+    container_name: mcp-proxy
+    restart: unless-stopped
+    ports:
+      # 1) Loopback local: sem exigência de chave de API
+      - "127.0.0.1:80:80"
+      # 2) Rede local (LAN): exige MCP_API_KEY em 100% das rotas
+      - "${LAN_BIND_IP:-0.0.0.0}:${LAN_PORT:-8080}:8080"
+    environment:
+      - MCP_API_KEY=${MCP_API_KEY:?Defina MCP_API_KEY no arquivo .env}
+      - NGINX_ENVSUBST_FILTER=^MCP_
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/locations:/etc/nginx/locations:ro
+    depends_on:
+      - mcp-calculator
+      - mcp-time
+      - mcp-redmine
+    networks:
+      - mcp-network
+
+  # Servidor MCP: Calculadora
+  mcp-calculator:
+    image: ghcr.io/cyanheads/calculator-mcp-server:latest
+    container_name: mcp-calculator
+    restart: unless-stopped
+    expose:
+      - "3010"
+    environment:
+      - MCP_TRANSPORT_TYPE=http
+      - MCP_HTTP_PORT=3010
+      - MCP_HTTP_HOST=0.0.0.0
+      - MCP_AUTH_MODE=none
+      - MCP_ALLOWED_ORIGINS=*
+    networks:
+      - mcp-network
+
+  # Servidor MCP: Time
+  mcp-time:
+    image: mcp/time:latest
+    container_name: mcp-time
+    restart: unless-stopped
+    entrypoint: ["/app/.venv/bin/python", "/app/server.py"]
+    volumes:
+      - ./servers/time/server.py:/app/server.py:ro
+    expose:
+      - "8000"
+    environment:
+      - LOCAL_TIMEZONE=America/Sao_Paulo
+      - MCP_HTTP_PORT=8000
+      - MCP_PUBLIC_PREFIX=/time
+    networks:
+      - mcp-network
+
+  # Servidor MCP: Redmine (Somente Leitura)
+  mcp-redmine:
+    build:
+      context: ./servers/redmine
+    container_name: mcp-redmine
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      - REDMINE_URL=${REDMINE_URL:-}
+      - REDMINE_API_KEY=${REDMINE_API_KEY:-}
+      - REDMINE_VERIFY_SSL=${REDMINE_VERIFY_SSL:-true}
+      - REDMINE_TIMEOUT=${REDMINE_TIMEOUT:-30}
+      - MCP_HTTP_PORT=8000
+      - MCP_PUBLIC_PREFIX=/redmine
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    name: mcp-network
+    driver: bridge
