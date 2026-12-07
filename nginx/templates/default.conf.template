@@ -1,0 +1,66 @@
+# Validação de chave fixa via Authorization: Bearer <key> ou X-API-Key: <key>
+map $http_authorization $mcp_bearer_ok {
+    default 0;
+    "Bearer " 0;
+    "Bearer ${MCP_API_KEY}" 1;
+}
+
+map $http_x_api_key $mcp_xkey_ok {
+    default 0;
+    "" 0;
+    "${MCP_API_KEY}" 1;
+}
+
+# ==============================================================================
+# 1. Localhost apenas (127.0.0.1:80) -> Acesso livre sem chave de API
+# ==============================================================================
+server {
+    listen 80 default_server;
+    server_name localhost 127.0.0.1 _;
+    absolute_redirect off;
+
+    location = / {
+        default_type application/json;
+        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"none (localhost)","services":{"calculator":{"base":"http://localhost/calc/","mcp":"http://localhost/calc/mcp","health":"http://localhost/calc/healthz"},"time":{"base":"http://localhost/time/","mcp":"http://localhost/time/mcp","sse":"http://localhost/time/sse","health":"http://localhost/time/healthz"},"redmine":{"base":"http://localhost/redmine/","mcp":"http://localhost/redmine/mcp","sse":"http://localhost/redmine/sse","health":"http://localhost/redmine/healthz"}}}\n';
+    }
+
+    include /etc/nginx/locations/*.conf;
+}
+
+# ==============================================================================
+# 2. Rede local / LAN (porta interna 8080) -> Chave de API obrigatória
+# ==============================================================================
+server {
+    listen 8080 default_server;
+    server_name _;
+    absolute_redirect off;
+
+    error_page 401 = @unauthorized;
+
+    set $mcp_auth_ok 0;
+    if ($mcp_bearer_ok = 1) {
+        set $mcp_auth_ok 1;
+    }
+    if ($mcp_xkey_ok = 1) {
+        set $mcp_auth_ok 1;
+    }
+    if ($request_method = OPTIONS) {
+        set $mcp_auth_ok 1;
+    }
+    if ($mcp_auth_ok = 0) {
+        return 401;
+    }
+
+    location @unauthorized {
+        default_type application/json;
+        add_header WWW-Authenticate 'Bearer realm="MCP Proxy"' always;
+        return 401 '{"error":"Unauthorized","message":"Valid API key required via Authorization: Bearer <key> or X-API-Key header"}\n';
+    }
+
+    location = / {
+        default_type application/json;
+        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"api-key","services":{"calculator":{"base":"/calc/","mcp":"/calc/mcp","health":"/calc/healthz"},"time":{"base":"/time/","mcp":"/time/mcp","sse":"/time/sse","health":"/time/healthz"},"redmine":{"base":"/redmine/","mcp":"/redmine/mcp","sse":"/redmine/sse","health":"/redmine/healthz"}}}\n';
+    }
+
+    include /etc/nginx/locations/*.conf;
+}
