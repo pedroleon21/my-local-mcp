@@ -30,6 +30,9 @@ LAN_PORT=8080
 REDMINE_URL=https://seu-redmine.exemplo.com
 REDMINE_API_KEY=sua-chave-api-redmine
 REDMINE_VERIFY_SSL=true
+
+# Opcional — nome padrão do desenvolvedor no Estimador de UST
+UST_DEFAULT_DEV=Seu Nome Completo
 ```
 > 💡 **Dica:** Para usar a porta `80` também na LAN (em vez da `8080`), coloque o IP específico da sua máquina em `LAN_BIND_IP` (ex.: `192.168.1.44`) e `LAN_PORT=80`.
 
@@ -52,8 +55,10 @@ curl http://localhost/
 | **Calculadora** | `http://localhost/calc/` | `http://<LAN_IP>:<LAN_PORT>/calc/` | `/calc/mcp` *(HTTP)* |
 | **Time & Timezones** | `http://localhost/time/` | `http://<LAN_IP>:<LAN_PORT>/time/` | `/time/` *(HTTP)* ou `/time/sse` *(SSE)* |
 | **Redmine (Somente Leitura)** | `http://localhost/redmine/` | `http://<LAN_IP>:<LAN_PORT>/redmine/` | `/redmine/mcp` *(HTTP)* ou `/redmine/sse` *(SSE)* |
+| **Estimador & Histórico UST** | `http://localhost/ust/` | `http://<LAN_IP>:<LAN_PORT>/ust/` | `/ust/mcp` *(HTTP)* ou `/ust/sse` *(SSE)* |
 
 - **Tools do Redmine (`GET` exclusivo):** `list_issues`, `get_issue`, `search_redmine`, `list_projects`, `get_project`, `list_project_members`, `list_time_entries`, `get_metadata`.
+- **Tools do Estimador UST:** `list_catalog`, `calculate_estimate`, `save_estimate`, `update_estimate`, `get_estimate_history`, `get_tracking_summary`, `render_redmine_output`, `delete_estimate`, `export_database_json`, `import_database_json` *(banco JSON persistido em `data/ust/ust_database.json`)*.
 
 ---
 
@@ -64,13 +69,16 @@ curl http://localhost/
 {
   "mcpServers": {
     "calculator": {
-      "url": "http://localhost/calc/mcp"
+      "serverUrl": "http://localhost/calc/mcp"
     },
     "time": {
-      "url": "http://localhost/time/mcp"
+      "serverUrl": "http://localhost/time/mcp"
     },
     "redmine": {
-      "url": "http://localhost/redmine/mcp"
+      "serverUrl": "http://localhost/redmine/mcp"
+    },
+    "ust": {
+      "serverUrl": "http://localhost/ust/mcp"
     }
   }
 }
@@ -82,7 +90,7 @@ Envie a chave em `Authorization: Bearer <MCP_API_KEY>` ou `X-API-Key: <MCP_API_K
 {
   "mcpServers": {
     "calculator": {
-      "url": "http://192.168.1.44:8080/calc/mcp",
+      "serverUrl": "http://192.168.1.44:8080/calc/mcp",
       "headers": {
         "Authorization": "Bearer SUA_MCP_API_KEY"
       }
