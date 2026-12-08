@@ -21,7 +21,7 @@ server {
 
     location = / {
         default_type application/json;
-        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"none (localhost)","services":{"calculator":{"base":"http://localhost/calc/","mcp":"http://localhost/calc/mcp","health":"http://localhost/calc/healthz"},"time":{"base":"http://localhost/time/","mcp":"http://localhost/time/mcp","sse":"http://localhost/time/sse","health":"http://localhost/time/healthz"},"redmine":{"base":"http://localhost/redmine/","mcp":"http://localhost/redmine/mcp","sse":"http://localhost/redmine/sse","health":"http://localhost/redmine/healthz"}}}\n';
+        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"none (localhost)","services":{"calculator":{"base":"http://localhost/calc/","mcp":"http://localhost/calc/mcp","health":"http://localhost/calc/healthz"},"time":{"base":"http://localhost/time/","mcp":"http://localhost/time/mcp","sse":"http://localhost/time/sse","health":"http://localhost/time/healthz"},"redmine":{"base":"http://localhost/redmine/","mcp":"http://localhost/redmine/mcp","sse":"http://localhost/redmine/sse","health":"http://localhost/redmine/healthz"},"ust":{"base":"http://localhost/ust/","mcp":"http://localhost/ust/mcp","sse":"http://localhost/ust/sse","health":"http://localhost/ust/healthz"}}}\n';
     }
 
     include /etc/nginx/locations/*.conf;
@@ -59,7 +59,7 @@ server {
 
     location = / {
         default_type application/json;
-        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"api-key","services":{"calculator":{"base":"/calc/","mcp":"/calc/mcp","health":"/calc/healthz"},"time":{"base":"/time/","mcp":"/time/mcp","sse":"/time/sse","health":"/time/healthz"},"redmine":{"base":"/redmine/","mcp":"/redmine/mcp","sse":"/redmine/sse","health":"/redmine/healthz"}}}\n';
+        return 200 '{"status":"ok","message":"MCP Reverse Proxy is active","routing":"path-based","auth":"api-key","services":{"calculator":{"base":"/calc/","mcp":"/calc/mcp","health":"/calc/healthz"},"time":{"base":"/time/","mcp":"/time/mcp","sse":"/time/sse","health":"/time/healthz"},"redmine":{"base":"/redmine/","mcp":"/redmine/mcp","sse":"/redmine/sse","health":"/redmine/healthz"},"ust":{"base":"/ust/","mcp":"/ust/mcp","sse":"/ust/sse","health":"/ust/healthz"}}}\n';
     }
 
     include /etc/nginx/locations/*.conf;

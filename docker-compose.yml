@@ -20,6 +20,7 @@ services:
       - mcp-calculator
       - mcp-time
       - mcp-redmine
+      - mcp-ust
     networks:
       - mcp-network
 
@@ -71,6 +72,24 @@ services:
       - REDMINE_TIMEOUT=${REDMINE_TIMEOUT:-30}
       - MCP_HTTP_PORT=8000
       - MCP_PUBLIC_PREFIX=/redmine
+    networks:
+      - mcp-network
+
+  # Servidor MCP: Estimador e Acompanhamento de UST
+  mcp-ust:
+    build:
+      context: ./servers/ust
+    container_name: mcp-ust
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - ./data/ust:/app/data
+    environment:
+      - UST_DEFAULT_DEV=${UST_DEFAULT_DEV:-}
+      - UST_DATA_FILE=/app/data/ust_database.json
+      - MCP_HTTP_PORT=8000
+      - MCP_PUBLIC_PREFIX=/ust
     networks:
       - mcp-network
 
